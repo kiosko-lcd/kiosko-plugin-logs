@@ -316,7 +316,9 @@ export const rate = defineWidget({
     clipped(g, ctx, () => {
       const nSize = kit.fitSize(g, String(total), colW, big, 10);
       kit.drawTracked(g, String(total), box.x, box.y + nSize * 0.92, { ...big, size: nSize });
-      kit.drawTracked(g, kit.truncate(g, label, colW, lab), box.x, box.y + nSize * 0.92 + lab.size * 1.3, lab);
+      // What it counts a bit smaller rather than cut ("errores en…"); cut only past seven tenths.
+      const labFit = { ...lab, size: kit.fitSize(g, label, colW, lab, Math.max(9, Math.round(lab.size * 0.7))) };
+      kit.drawTracked(g, kit.truncate(g, label, colW, labFit), box.x, box.y + nSize * 0.92 + lab.size * 1.3, labFit);
       const top = side ? box.y : box.y + nSize * 0.92 + lab.size * 1.9;
       const left = side ? box.x + colW + Math.max(10, box.w * 0.03) : box.x;
       const axis = { size: Math.max(8, Math.round(Math.min(box.h * 0.09, 18))), family: theme.fonts.sans, color: c.inkFaint };
