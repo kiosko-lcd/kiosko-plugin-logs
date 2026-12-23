@@ -193,8 +193,10 @@ export const tail = defineWidget({
     const { box, options, theme, kit } = ctx;
     const lines = tailLines(ctx.sources, options);
     if (!lines.length) return drawEmpty(g, ctx, emptyMessage(ctx, ctx.t(L('Quiet: no lines to show', 'Tranquilo: ninguna línea que mostrar', 'Ruhig: keine Zeilen zu zeigen', '很安静：没有可显示的行', '很安靜：沒有可顯示的行'))));
+    // On a very wide bar fewer, bigger lines: at the usual size they would fill half its width.
+    const min = Math.max(26, Math.min(40, Math.round(box.w / 48), box.h / 6));
     const plan = listLayout(box, lines.length, options, {
-      sizes: { 'one-line': { min: 26, max: 44 }, detailed: { min: 48, max: 76 } },
+      sizes: { 'one-line': { min, max: Math.max(44, min) }, detailed: { min: 48, max: 76 } },
       auto: (b, n) => (b.w < 480 && b.h / Math.max(1, Math.min(n, 4)) >= 48 ? 'detailed' : 'one-line'),
       minRows: 6,
     });
@@ -428,16 +430,18 @@ export const last = defineWidget({
       const top = box.y + metaSize * 1.6;
       const room = box.y + box.h - top;
       const font = { size: 0, family: theme.fonts.sans, color };
-      let size = Math.min(room * 0.5, box.w * 0.12, 72);
+      // Never so big that a word has to be split.
+      const word = Math.max(1, ...e.msg.split(/\s+/).map((x) => kit.measureTracked(g, x, { ...font, size: 100 }))) / 100;
+      let size = Math.min(room * 0.5, Math.max(box.w * 0.12, Math.min(box.w * 0.2, box.w / word)), Math.max(72, box.h * 0.2));
       const min = Math.max(10, Math.min(16, room / 3));
       let lines: string[] = [];
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 30; i++) {
         font.size = Math.max(min, Math.round(size));
         const max = Math.max(1, Math.floor(room / (font.size * 1.18)));
         lines = kit.wrapLines(g, e.msg, box.w, max, font);
         const whole = !lines[lines.length - 1]?.endsWith('…') || e.msg.endsWith('…');
         if (whole || font.size <= min) break;
-        size *= 0.84;
+        size *= 0.95;
       }
       lines.forEach((ln, i) => kit.drawTracked(g, ln, box.x, top + font.size * (0.95 + i * 1.18), font));
     });

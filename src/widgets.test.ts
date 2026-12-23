@@ -109,3 +109,11 @@ test('the demo shows masking at work and has no real-looking secret left', () =>
   assert.match(all, /\*\*\*@\*\*\*/);
   assert.doesNotMatch(all, /Winter2026|demo-abc123|ana\.garcia/);
 });
+
+test('the last error grows into a tall tile, whole and without splitting words', () => {
+  const r = renderWidget(last, { now: NOW, size: { w: 430, h: 1860 } });
+  const lines = r.texts.slice(2);
+  assert.equal(r.outside, 0);
+  assert.equal(lines.join(' '), 'upstream timed out (110: Connection timed out) while reading response header from upstream');
+  assert.ok(lines.length >= 7, `${lines.length} lines`);
+});
